@@ -5,8 +5,8 @@ kind: ip
 lang: bsv
 identity:
   slug: qei-tapeout-bsv
-  display_name: Qei
-  summary: One sentence saying what this block does.
+  display_name: QEI
+  summary: 'A quadrature encoder interface with four-times decoding and illegal-transition detection.'
   category: peripheral
   subcategories:
   - qei

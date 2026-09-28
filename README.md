@@ -1,6 +1,6 @@
 # qei
 
-One sentence saying what this block does.
+A quadrature encoder interface with four-times decoding and illegal-transition detection.
 
 ![maturity](https://img.shields.io/badge/maturity-planned-lightgrey) ![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20MulanPSL--2.0-blue)
 

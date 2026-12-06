@@ -1,19 +1,94 @@
 ip: qei
 contract: { aw: 8, dw: 32 }
-base: 0x10000000
+base: 0x1000D000
 size: 0x100
-params: [dataWidth]
+params: [width]
 
 regs:
   - name: ctrl
     offset: 0x00
-    desc: control
-    fields: [ { name: enable, bits: "0:0", sw: rw, hw: r, reset: 0 } ]
-  - name: data
+    desc: encoder control
+    fields:
+      - { name: en,    bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: mode,  bits: "2:1", sw: rw, hw: r, reset: 0 }
+      - { name: swap,  bits: "3:3", sw: rw, hw: r, reset: 0 }
+      - { name: z_rst, bits: "4:4", sw: rw, hw: r, reset: 0, feature: index }
+      - { name: ien,   bits: "8:8", sw: rw, hw: r, reset: 0 }
+
+  - name: pos
     offset: 0x04
-    desc: value written by software
-    fields: [ { name: val, width: dataWidth, sw: rw, hw: r, reset: 0 } ]
-  - name: mirror
+    desc: current encoder position
+    fields: [ { name: val, width: width, sw: r, hw: w, volatile: true } ]
+
+  - name: pos_max
     offset: 0x08
-    desc: data while enabled, zero otherwise
-    fields: [ { name: val, width: dataWidth, sw: r, hw: w, volatile: true } ]
+    desc: wrap limit (0 = free-running)
+    fields: [ { name: val, width: width, sw: rw, hw: r, reset: 0 } ]
+
+  - name: pos_load
+    offset: 0x0C
+    desc: write to preload position
+    fields: [ { name: val, width: width, sw: w, hw: r, reset: 0 } ]
+
+  - name: status
+    offset: 0x10
+    desc: direction and sticky status flags
+    fields:
+      - { name: dir,     bits: "0:0", sw: r,  hw: w, volatile: true }
+      - { name: err,     bits: "1:1", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+      - { name: idx,     bits: "2:2", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0, feature: index }
+      - { name: vel_rdy, bits: "3:3", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0, feature: velocity }
+
+  - name: err_cnt
+    offset: 0x14
+    desc: illegal transition counter
+    fields: [ { name: val, bits: "15:0", sw: r, hw: w, volatile: true } ]
+
+  - name: idx_pos
+    offset: 0x18
+    desc: position latched on Z index edge
+    feature: index
+    fields: [ { name: val, width: width, sw: r, hw: w, volatile: true } ]
+
+  - name: vel_period
+    offset: 0x1C
+    desc: velocity measurement window in clock cycles
+    feature: velocity
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 1000 } ]
+
+  - name: vel_cnt
+    offset: 0x20
+    desc: signed pulse delta over the last velocity window
+    feature: velocity
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: filt_cfg
+    offset: 0x24
+    desc: input glitch filter cycles
+    feature: filter
+    fields: [ { name: cycles, bits: "3:0", sw: rw, hw: r, reset: 2 } ]
+
+  - name: irq_set
+    offset: 0x28
+    desc: software interrupt injection (write 1 to set)
+    fields: [ { name: sw, bits: "0:0", sw: w, hw: r, reset: 0 } ]
+
+  - name: irq_clr
+    offset: 0x2C
+    desc: software interrupt clear (write 1 to clear)
+    fields: [ { name: sw, bits: "0:0", sw: w, hw: r, reset: 0 } ]
+
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, reset: 0 } ]
+
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, reset: 0 } ]
+
+  - name: version
+    offset: 0xFC
+    desc: IP revision identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, reset: 0 } ]

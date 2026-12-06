@@ -1,37 +1,55 @@
 name: qei
 version: 0.1.0
-spec: '0.1'
+spec: '0.3'
 kind: ip
 lang: bsv
 identity:
   slug: qei-tapeout-bsv
-  display_name: QEI
-  summary: 'A quadrature encoder interface with four-times decoding and illegal-transition detection.'
+  display_name: Quadrature encoder interface
+  summary: Industrial quadrature encoder (X1/X2/X4) with illegal-transition detection, Z-index, velocity timer and glitch filter.
   category: peripheral
   subcategories:
   - qei
   ip_family: qei
   integration_profile:
   - apb4-slave
-  maturity: planned
+  maturity: simulated
 contract:
   version: 1
   ctrl:
     shape: flat
     aw: 8
     dw: 32
+  irq:
+  - name: irq
+    kind: level
 params:
-  dataWidth:
+  width:
     type: int
     default: 32
     range:
-    - 1
+    - 16
     - 32
-    desc: width of the data and mirror registers
 features:
-  invert:
+  index:
+    type: bool
+    default: true
+  velocity:
     type: bool
     default: false
+  filter:
+    type: bool
+    default: false
+test:
+  unused:
+  - pos_load
+  - irq_set_sw
+  - irq_clr_sw
+  extra:
+  - width: 32
+    index: true
+    velocity: true
+    filter: true
 emit:
 - kind: bsv
   package: Qei
@@ -39,6 +57,9 @@ emit:
   config_type: QeiCfg
   interface: QeiIfc
   ctrl: regs
+  pins:
+  - name: pins
+    type: QeiPins
 - kind: verilog-flat
   bus: apb4
 deps:

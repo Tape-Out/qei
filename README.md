@@ -1,42 +1,72 @@
-# qei
+<div align="center">
 
-A quadrature encoder interface with four-times decoding and illegal-transition detection.
+<h1>qei</h1>
 
-![maturity](https://img.shields.io/badge/maturity-planned-lightgrey) ![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20MulanPSL--2.0-blue)
+<a href="https://github.com/Tape-Out/xrspec"><img alt="spec" src="https://img.shields.io/badge/spec-v0.3-2E3440?style=flat-square"></a>
+<img alt="lang" src="https://img.shields.io/badge/lang-BSV-4C6A92?style=flat-square">
+<img alt="bus" src="https://img.shields.io/badge/bus-flat-5E81AC?style=flat-square">
+<a href="LICENSE-MIT"><img alt="MIT" src="https://img.shields.io/badge/MIT-5E81AC?style=flat-square"></a>
+<a href="LICENSE-APACHE"><img alt="Apache-2.0" src="https://img.shields.io/badge/Apache--2.0-6D8CB5?style=flat-square"></a>
+<a href="LICENSE-MULAN"><img alt="MulanPSL-2.0" src="https://img.shields.io/badge/MulanPSL--2.0-8FC6D6?style=flat-square"></a>
 
-Part of the [Tape-Out](https://github.com/Tape-Out) IP library: Bluespec IP over the bus-neutral contracts in
-[`hwcore`](https://github.com/Tape-Out/hwcore), assembled by [`xirang`](https://github.com/Tape-Out/xirang). Maturity runs
-`planned` -> `simulated` -> `fpga-proven` -> `asic-ready` -> `silicon-proven`.
+<sub>Industrial quadrature encoder (X1/X2/X4) with illegal-transition detection, Z-index, velocity timer and glitch filter.</sub>
 
-## Status
+</div>
 
-Planned. The skeleton implements a scratch register mirrored to a read-only register while
-enabled, so that generation, type checking and the register consistency test all have
-something real to run against. Replace it.
+<hr>
 
-## Parameters
+<h3>Configuration</h3>
 
-| Parameter | Range | Meaning |
-| :--: | :--: | :-- |
-| `dataWidth` | 1 to 32 | width of `data` and `mirror` |
-| `invert` | bool | mirror the complement |
+<div align="center">
+<table>
+<tr><th align="center" valign="middle"><small>Knob</small></th><th align="center" valign="middle"><small>Default</small></th><th align="center" valign="middle"><small>Type / Domain</small></th><th align="center" valign="middle"><small>Description</small></th></tr>
+<tr><td align="center" valign="middle"><small><code>width</code></small></td><td align="center" valign="middle"><small><code>32</code></small></td><td align="center" valign="middle"><small><code>[16, 32]</code></small></td><td align="center" valign="middle"><small>Parameter width</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>index</code></small></td><td align="center" valign="middle"><small><code>True</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle index</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>velocity</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle velocity</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>filter</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle filter</small></td></tr>
+</table>
+</div>
 
-## Registers
+<details>
+<summary><sub>Register Map</sub></summary>
 
-| Offset | Register | Contents |
-| :--: | :-- | :-- |
-| 0x00 | `ctrl` | bit 0 enables the mirror |
-| 0x04 | `data` | value written by software |
-| 0x08 | `mirror` | `data` while enabled, zero otherwise |
+<br />
 
-## License
+<div align="center">
+<table>
+<tr><th align="center" valign="middle"><small>Offset</small></th><th align="center" valign="middle"><small>Register</small></th><th align="center" valign="middle"><small>Description</small></th></tr>
+<tr><td align="center" valign="middle"><small><code>0x000</code></small></td><td align="center" valign="middle"><small><code>ctrl</code></small></td><td align="center" valign="middle"><small>encoder control</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x004</code></small></td><td align="center" valign="middle"><small><code>pos</code></small></td><td align="center" valign="middle"><small>current encoder position</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x008</code></small></td><td align="center" valign="middle"><small><code>pos_max</code></small></td><td align="center" valign="middle"><small>wrap limit (0 = free-running)</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x00C</code></small></td><td align="center" valign="middle"><small><code>pos_load</code></small></td><td align="center" valign="middle"><small>write to preload position</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x010</code></small></td><td align="center" valign="middle"><small><code>status</code></small></td><td align="center" valign="middle"><small>direction and sticky status flags</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x014</code></small></td><td align="center" valign="middle"><small><code>err_cnt</code></small></td><td align="center" valign="middle"><small>illegal transition counter</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x018</code></small></td><td align="center" valign="middle"><small><code>idx_pos</code></small></td><td align="center" valign="middle"><small>position latched on Z index edge</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x01C</code></small></td><td align="center" valign="middle"><small><code>vel_period</code></small></td><td align="center" valign="middle"><small>velocity measurement window in clock cycles</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x020</code></small></td><td align="center" valign="middle"><small><code>vel_cnt</code></small></td><td align="center" valign="middle"><small>signed pulse delta over the last velocity window</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x024</code></small></td><td align="center" valign="middle"><small><code>filt_cfg</code></small></td><td align="center" valign="middle"><small>input glitch filter cycles</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x028</code></small></td><td align="center" valign="middle"><small><code>irq_set</code></small></td><td align="center" valign="middle"><small>software interrupt injection (write 1 to set)</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x02C</code></small></td><td align="center" valign="middle"><small><code>irq_clr</code></small></td><td align="center" valign="middle"><small>software interrupt clear (write 1 to clear)</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x0F4</code></small></td><td align="center" valign="middle"><small><code>arch_id</code></small></td><td align="center" valign="middle"><small>architecture identifier</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x0F8</code></small></td><td align="center" valign="middle"><small><code>cap</code></small></td><td align="center" valign="middle"><small>hardware capability mask</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x0FC</code></small></td><td align="center" valign="middle"><small><code>version</code></small></td><td align="center" valign="middle"><small>IP revision identifier</small></td></tr>
+</table>
+</div>
 
-任选其一：
+</details>
 
-- [MIT](LICENSE-MIT)
-- [Apache 2.0](LICENSE-APACHE)
-- [木兰宽松许可证 第2版](LICENSE-MULAN)
+<hr>
 
-`SPDX-License-Identifier: MIT OR Apache-2.0 OR MulanPSL-2.0`
+<h3>Usage</h3>
 
-除非另行说明，你提交的贡献按上述三者同时授权，不附加其他条件。
+```console
+$ ran lint qei
+$ ran test qei
+$ ran export qei -f rdl
+```
+
+<hr>
+
+<h3>License</h3>
+
+Licensed under [MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE), or [MulanPSL-2.0](LICENSE-MULAN).
